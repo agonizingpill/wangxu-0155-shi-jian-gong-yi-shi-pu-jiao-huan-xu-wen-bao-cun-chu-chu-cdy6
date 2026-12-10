@@ -1,0 +1,129 @@
+{
+  "intake": [
+    [
+      "open-collection",
+      "admin",
+      {
+        "collection": "spring",
+        "club": "shared table",
+        "language": "en",
+        "editor": "Ida",
+        "topic": "home recipes"
+      }
+    ],
+    [
+      "submit-recipe",
+      "operator",
+      {
+        "recipe": "noodle9",
+        "collection": "spring",
+        "title": "Lemon noodle lunch",
+        "author": "Rey",
+        "cuisine": "home",
+        "serve": 2
+      }
+    ],
+    [
+      "grant-sharing",
+      "admin",
+      {
+        "license_key": "permission1",
+        "recipe": "noodle9",
+        "contributor": "Rey",
+        "scope": "excerpt",
+        "first": 10,
+        "last": 90
+      }
+    ],
+    [
+      "file-note",
+      "operator",
+      {
+        "note": "page4",
+        "recipe": "noodle9",
+        "kind": "storage",
+        "words": "Store leftovers covered in the refrigerator. Follow the original date label.",
+        "page": 4,
+        "source": "community booklet A"
+      }
+    ]
+  ],
+  "scenario": [
+    [
+      "02-recipe",
+      "search-titles",
+      "viewer",
+      {
+        "dialog": "dialog7",
+        "collection": "spring",
+        "visitor": "observer",
+        "day": 22,
+        "phrase": "lemon noodle",
+        "scope": "excerpt"
+      },
+      200,
+      {}
+    ],
+    [
+      "03-context",
+      "start-search",
+      "operator",
+      {
+        "dialog": "dialog7",
+        "collection": "spring",
+        "visitor": "observer",
+        "day": 22,
+        "phrase": "lemon noodle",
+        "scope": "excerpt"
+      },
+      200,
+      {
+        "dialog": "dialog7"
+      }
+    ],
+    [
+      "answer",
+      "answer-followup",
+      "operator",
+      {
+        "dialog": "dialog7",
+        "turn": "turn1",
+        "kind": "storage",
+        "day": 22
+      },
+      200,
+      {
+        "state": "cited"
+      }
+    ],
+    [
+      "04-revoke",
+      "revoke-license",
+      "admin",
+      {
+        "license_key": "permission1",
+        "revision": 1
+      },
+      200,
+      {
+        "revision": 2
+      }
+    ],
+    [
+      "05-recheck",
+      "answer-followup",
+      "operator",
+      {
+        "dialog": "dialog7",
+        "turn": "turn2",
+        "kind": "storage",
+        "day": 23
+      },
+      200,
+      {
+        "reason": "context_revoked",
+        "answer": null
+      }
+    ]
+  ]
+}
