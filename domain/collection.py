@@ -121,18 +121,14 @@ def topic_match(conn, body, role):
 
 
 def club_coverage(conn, body, role):
-    language = text(body, 'language')
+    """供刊查询：各社当天可展册数与取书社团。
 
-    data = rows(
-        conn,
-        'SELECT club,count(*) AS booklets FROM collections WHERE language=? GROUP BY club  LIMIT 100',
-        (language,),
-    )
-    return {
-        'records': data,
-        'count': len(data),
-        'truncated': len(data) == 100,
-    }
+    ``language`` names the exchange language.  ``day`` limits displayability
+    to submissions whose excerpt licence covers that day.  Naming a session
+    returns that stall's pickup (and records it for an operator).
+    """
+    from domain import stall
+    return stall.supply(conn, body, role)
 
 
 

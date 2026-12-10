@@ -18,8 +18,8 @@ HTTP 先 `POST /session` 取得短期令牌，然后将 JSON 发送给 `POST /co
 
 ## 业务操作
 
-- 三角色均可用 `collection-record`、`club-booklets`、`language-booklets`、`topic-match`、`club-coverage`、`recipe-sources`、`publication-page`、`citation-sections`、`publisher-coverage`、`recipe-excerpt-metadata`、`dialog-record`、`search-titles`、`answer-followup`。
-- 操作员和管理员可用 `editor-columns`、`held-collections`、`submit-recipe`、`recipe-record`、`booklet-recipes`、`author-recipes`、`small-portions`、`culinary-topics`、`withdrawn-recipes`、`search-recipe-titles`、`license-record`、`permission-history`、`contributor-grants`、`active-excerpt`、`license-types`、`expiring-rights`、`file-note`、`note-record`、`deleted-sections`、`start-search`、`collection-sessions`、`dialog-resolution`、`answer-citations`、`expired-sessions`、`visitor-context`。
+- 三角色均可用 `collection-record`、`club-booklets`、`language-booklets`、`topic-match`、`club-coverage`、`club-supply`、`pickup-record`、`recipe-sources`、`publication-page`、`citation-sections`、`publisher-coverage`、`recipe-excerpt-metadata`、`dialog-record`、`search-titles`、`answer-followup`。
+- 操作员和管理员可用 `editor-columns`、`held-collections`、`stall-pickup`、`submit-recipe`、`recipe-record`、`booklet-recipes`、`author-recipes`、`small-portions`、`culinary-topics`、`withdrawn-recipes`、`search-recipe-titles`、`license-record`、`permission-history`、`contributor-grants`、`active-excerpt`、`license-types`、`expiring-rights`、`file-note`、`note-record`、`deleted-sections`、`start-search`、`collection-sessions`、`dialog-resolution`、`answer-citations`、`expired-sessions`、`visitor-context`。
 - 管理员专用 `open-collection`、`hold-collection`、`withdraw-recipe`、`grant-sharing`、`revoked-licenses`、`revoke-license`、`remove-note`。
 
 [值班交接](docs/shift.md)列出工作流、业务规则和故障分支。实例数据放在 `fixtures/day.json`，业务处理位于 `domain/`，`runtime/` 提供本地 HTTP、授权、审计与 SQLite WAL，`tests/` 包含回归测试。

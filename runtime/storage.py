@@ -26,25 +26,36 @@ def statements(path):
         raise RuntimeError(f"Incomplete SQL in {path.name}")
 
 
+def pending(conn, schema, migrations):
+    """Return migrations whose marker row is not yet applied."""
+    return [
+        (key, path)
+        for key, path in [("schema:domain", schema), *((f"schema:{p.name}", p) for p in migrations)]
+        if path.is_file() and not conn.execute(
+            "SELECT 1 FROM service_metadata WHERE name=?", (key,),
+        ).fetchone()
+    ]
+
+
 def initialize(conn):
     schema = DOMAIN / "schema.sql"
     migrations = sorted((DOMAIN / "migrations").glob("*.sql"))
     known = conn.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='service_metadata'"
     ).fetchone()
-    if known and not migrations and conn.execute(
-        "SELECT 1 FROM service_metadata WHERE name='schema:domain'"
-    ).fetchone():
-        return
+    if known:
+        # Fast path: every migration is already marked, so no write lock and
+        # no schema scan is needed for a normal connection.
+        todo = pending(conn, schema, migrations)
+        if not todo and conn.execute(
+            "SELECT 1 FROM service_metadata WHERE name='schema:domain'"
+        ).fetchone():
+            return
     conn.execute("BEGIN IMMEDIATE")
     try:
         for sql in statements(BASE / "runtime" / "schema.sql"):
             conn.execute(sql)
-        for key, path in [("schema:domain", schema), *((f"schema:{p.name}", p) for p in migrations)]:
-            if not path.is_file() or conn.execute(
-                "SELECT 1 FROM service_metadata WHERE name=?", (key,),
-            ).fetchone():
-                continue
+        for key, path in pending(conn, schema, migrations):
             for sql in statements(path):
                 conn.execute(sql)
             conn.execute("INSERT INTO service_metadata VALUES (?, 'applied')", (key,))

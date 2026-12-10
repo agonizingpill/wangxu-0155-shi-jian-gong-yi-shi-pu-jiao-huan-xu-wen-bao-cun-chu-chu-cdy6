@@ -38,6 +38,14 @@ def invoke(command, body, role, path=None, request_key=None):
     # Authorization-sensitive reads must see the currently committed policy.
     if command in getattr(domain, "NO_REPLAY", ()):
         request_key = None
+    readonly = getattr(domain, "read_only", None)
+    if readonly is not None and readonly(command, body):
+        # Pure lookups keep their latency budget: no audit write, and a read
+        # transaction so concurrent supply queries do not serialize.
+        with storage.transaction(path, write=False) as conn:
+            outcome = json.loads(canonical(handler(conn, body, role)))
+            conn.rollback()
+            return outcome
     with storage.transaction(path) as conn:
         if request_key:
             old = conn.execute(

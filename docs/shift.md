@@ -19,3 +19,13 @@
 3. `answer-followup`（operator）提交 `{"dialog": "dialog7", "turn": "turn1", "kind": "storage", "day": 22}`。响应状态 200，核对 `{"state": "cited"}`。
 4. `revoke-license`（admin）提交 `{"license_key": "permission1", "revision": 1}`。响应状态 200，核对 `{"revision": 2}`。
 5. `answer-followup`（operator）提交 `{"dialog": "dialog7", "turn": "turn2", "kind": "storage", "day": 23}`。响应状态 200，核对 `{"reason": "context_revoked", "answer": null}`。
+
+## 流动书摊取书
+
+每场书摊只去一家社团，一次带齐该社当天可展的交换刊。
+
+- 可展条件：刊仍在交流（`collections.state='sharing'`）、书仍在社里（没被别的场次借走）、该刊至少有一篇在刊投稿在取书当天处于获准的节录授权内。尚未收稿的空刊不会增加可展册数。
+- 选社顺序：先比可展册数（多一本就能多借给一户），再比这些投稿覆盖的不同菜系数（菜系多，读者能翻到的做法也多），最后按社名排序保证确定。
+- 供刊查询：`club-supply`（或 `club-coverage`）传 `{"day":22,"language":"zh"}` 返回各社可展册数、刊号、菜系与推荐取书社团。`language` 缺省为 `zh`。
+- 取书：`club-supply` 或 `stall-pickup` 传 `{"session":"stall-am","day":22}`。同一场次重试返回原来那批，不会重复借刊；两场同时提交会各自领到互不重叠的刊号，只剩一家有书时一场拿齐、另一场返回 `state:"shortage"`。
+- 回查：`pickup-record` 传 `{"session":"stall-am"}` 返回该场取书社团、刊号和投稿菜系。

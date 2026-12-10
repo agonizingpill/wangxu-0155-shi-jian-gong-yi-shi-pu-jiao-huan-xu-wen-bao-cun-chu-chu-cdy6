@@ -1,5 +1,5 @@
 """业务命令和角色边界。"""
-from domain import collection, recipe, license, note, dialog
+from domain import collection, recipe, license, note, dialog, stall
 
 OPERATIONS = {
     'open-collection': (collection.open_collection, ('admin',)),
@@ -11,6 +11,9 @@ OPERATIONS = {
     'topic-match': (collection.topic_match, ('viewer', 'operator', 'admin')),
     'club-coverage': (collection.club_coverage, ('viewer', 'operator', 'admin')),
     'hold-collection': (collection.hold_collection, ('admin',)),
+    'club-supply': (stall.supply, ('viewer', 'operator', 'admin')),
+    'stall-pickup': (stall.stall_pickup, ('operator', 'admin')),
+    'pickup-record': (stall.pickup_record, ('viewer', 'operator', 'admin')),
     'submit-recipe': (recipe.submit_recipe, ('operator', 'admin')),
     'recipe-record': (recipe.recipe_record, ('operator', 'admin')),
     'booklet-recipes': (recipe.booklet_recipes, ('operator', 'admin')),
@@ -51,6 +54,22 @@ OPERATIONS = {
 
 # Business decisions must be recomputed against current revisions and controls.
 NO_REPLAY = frozenset(OPERATIONS)
+
+
+def read_only(command, body):
+    """Commands served from a read snapshot with no audit event.
+
+    A stall's supply listing is a pure lookup, so it must stay inside the
+    4 ms p95 budget.  Asking for a specific session turns the same query into
+    the recorded pickup, which is a mutation.
+    """
+    if command == 'pickup-record':
+        return True
+    if command in ('club-supply', 'club-coverage'):
+        # A session-scoped supply query records a pickup, so only the plain
+        # listing takes the read-only path.
+        return not any(key in body for key in stall.SESSION_KEYS)
+    return False
 
 
 def worker_once(conn):
